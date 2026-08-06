@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeStash</title>
+    <link rel="stylesheet" id="hljsTheme" href="css/summerfruit-light.css">
+</head>
+
+<body>
+    <header>
+        <h1>
+            CodeStash
+        </h1>
+
+        <div class="toolbar">
+            <input id="search" type="text" placeholder="Search snippets..." />
+            <select id="languageFilter"></select>
+            <button id="themeToggle">Dark mode</button>
+            <button id="exportBtn">Export snippits</button>
+            <button id="importBtn">Import snippits</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden />
+        </div>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2 id="formTitle">
+                Add Snippet
+            </h2>
+
+            <div class="form-grid">
+                <input type="text" id="snippetTitle" placeholder="Snippet title" />
+                <input id="snippetLanguage" type="text" placeholder="Language (JavaScript, Python, C...)" />
+                <textarea id="snippetCode" placeholder="Paste or write your code here..."></textarea>
+                
+                <div class="form-actions">
+                    <button id="saveBtn">Save snippet</button>
+                    <button id="cancelEditBtn">Cancel edit</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="snippetList" class="snippet-list"></section>
+        <script src="js/highlight.js"></script>
+        <script src="js/script.js"></script>
+    </main>
+</body>
+
+</html>
