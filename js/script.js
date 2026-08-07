@@ -46,21 +46,7 @@ function loadSnippets() {
     const raw = localStorage.getItem(STORAGE_KEY);
 
     if (raw === null) {
-        snippets = [
-            {
-                id: uid(),
-                title: "JavaScript debounce",
-                code: `function debounce(fn, delay = 300) {
-let timer;
-return(...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), delay);
-    };
-}`,
-                createdAt: new Date().toISOString(),
-                pinned: false
-            }
-        ];
+        snippets = [];
         saveSnippets();
         return;
     }
