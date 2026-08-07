@@ -27,8 +27,8 @@ const cancelEditBtn = document.getElementById("cancelEditBtn");
 const formTitle = document.getElementById("formTitle");
 const hljsTheme = document.getElementById("hljsTheme");
 const HLJS_THEMES = {
-    light: "../css/summerfruit-light.css",
-    dark: "../css/a11y-dark.css"
+    light: "css/summerfruit-light.css",
+    dark: "css/a11y-dark.css"
 };
 
 function uid() {
