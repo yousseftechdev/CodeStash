@@ -3,6 +3,7 @@ const THEME_KEY = "codestash-theme";
 
 let snippets = [];
 let editingId = null;
+let selectedPaletteIndex = -1;
 
 const search = document.getElementById("search");
 const languageFilter = document.getElementById("languageFilter");
@@ -407,9 +408,23 @@ function toggleCommandPalette() {
     commandPalette.hidden = !isHidden;
     if (!commandPalette.hidden) {
         paletteSearch.value = "";
+        selectedPaletteIndex = -1;
         renderPaletteSearchResults("");
         paletteSearch.focus();
     }
+}
+
+function updatePaletteSelection() {
+    const items = paletteResults.querySelectorAll("li");
+    items.forEach((item, index) => {
+        if (index === selectedPaletteIndex) {
+            item.classList.add("active");
+            item.scrollIntoView({ block: "nearest" }); // Ensure item is in view
+        }
+        else {
+            item.classList.remove("active");
+        }
+    });
 }
 
 function renderPaletteSearchResults(query) {
@@ -443,6 +458,9 @@ function renderPaletteSearchResults(query) {
         });
         paletteResults.appendChild(li);
     });
+
+    selectedPaletteIndex = paletteResults.children.length > 0 ? 0 : -1;
+    updatePaletteSelection();
 }
 
 saveBtn.addEventListener("click", () => {
@@ -588,6 +606,30 @@ snippetCode.addEventListener("keydown", (e) => {
 });
 
 paletteSearch.addEventListener("input", (e) => renderPaletteSearchResults(e.target.value));
+
+paletteSearch.addEventListener("keydown", (e) => {
+    const items = paletteResults.querySelectorAll("li");
+    if (!items || !items.length) return;
+
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        selectedPaletteIndex = (selectedPaletteIndex + 1) % items.length;
+        updatePaletteSelection();
+    }
+
+    else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        selectedPaletteIndex = (selectedPaletteIndex - 1 + items.length) % items.length;
+        updatePaletteSelection();
+    }
+
+    else if (e.key === "Enter") {
+        e.preventDefault();
+        if (selectedPaletteIndex >= 0 && items[selectedPaletteIndex]) {
+            items[selectedPaletteIndex].click();
+        }
+    }
+});
 
 document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {

@@ -247,7 +247,7 @@ pre code.hljs {
 
 .palette-results {
     list-style: none;
-    padding: 0;
+    padding: 2px;
     margin: 0;
     max-height: 300px;
     overflow-y: auto;
@@ -265,6 +265,11 @@ pre code.hljs {
 .palette-results li:hover,
 .palette-results li:focus {
     background-color: var(--bg);
+}
+
+#paletteResults li.active {
+    background-color: var(--codebg);
+    outline: 2px solid var(--accent);
 }
 
 .shortcut-hint {
