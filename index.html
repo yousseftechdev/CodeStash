@@ -44,8 +44,28 @@
             </div>
         </section>
 
+        <div class="modal-overlay" id="commandPalette" hidden>
+            <div class="modal-card palette-card">
+                <input type="text" id="paletteSearch" placeholder="Type a command or search snippets...">
+                <ul id="paletteResults" class="palette-results"></ul>
+            </div>
+        </div>
+
+        <div id="readerModal" class="modal-overlay" hidden>
+            <div class="modal-card reader-card">
+                <div class="modal-header">
+                    <h2 id="readerTitle">Snippet Title</h2>
+                    <button id="closeReaderBtn" class="close-button">$times;</button>
+                </div>
+                <div class="reader-body">
+                    <pre><code id="readerCode"></code></pre>
+                </div>
+            </div>
+        </div>
+
         <section id="snippetList" class="snippet-list"></section>
         <script src="js/highlight.js"></script>
+        <script src="js/html2canvas.js"></script>
         <script src="js/script.js"></script>
     </main>
 </body>

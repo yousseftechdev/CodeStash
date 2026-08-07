@@ -154,12 +154,24 @@ function renderSnippets() {
             try {
                 await navigator.clipboard.writeText(snippet.code);
                 copyBtn.textContent = "Copied!";
-                setTimeout(() => {
-                    copyBtn.textContent = "Copy";
-                }, 1000);
+                setTimeout(() => { copyBtn.textContent = "Copy"; }, 1000);
             }
             catch {
                 alert("Could not copy code.");
+            }
+        });
+
+        const shareBtn = document.createElement("button");
+        shareBtn.textContent = "Share";
+        shareBtn.addEventListener("click", async () => {
+            const url = getShareableUrl(snippet);
+            try {
+                await navigator.clipboard.writeText(url);
+                shareBtn.textContent = "Link Copied!";
+                setTimeout(() => { shareBtn.textContent = "Share"; }, 1200);
+            }
+            catch {
+                alert(`Couldn't write to clipboard, copy link manually:\n${url}`);
             }
         });
 
@@ -184,6 +196,7 @@ function renderSnippets() {
         });
 
         actions.appendChild(copyBtn);
+        actions.appendChild(shareBtn);
         actions.appendChild(editBtn);
         actions.appendChild(deleteBtn);
 
@@ -221,6 +234,48 @@ function startEdit(snippet) {
     saveBtn.textContent = "Update snippet";
     cancelEditBtn.hidden = false;
     snippetTitle.focus();
+}
+
+function checkUrlShare() {
+    const params = new URLSearchParams(window.location.search);
+    const encodedData = params.get("share");
+    if(!encodedData) return;
+
+    try {
+        const raw = decodeURIComponent(atob(encodedData));
+        const data = JSON.parse(raw);
+
+        if (data && data.title && data.code) {
+            const importConfirmed = confirm(`Recieved shared snippet: "${data.title}" (${data.language || 'text'}).\n\nDo you want to save it to stash?`);
+            
+            if (importConfirmed) {
+                snippets.unshift({
+                    id: uid(),
+                    title: String(data.title),
+                    language: String(data.language || "").toLowerCase(),
+                    code: String(data.code),
+                    createdAt: new Date().toISOString()
+                });
+                saveSnippets();
+                renderAll();
+            }
+        }
+    }
+    catch (e) {
+        alert(`Invalid share link.\nError: ${e}`);
+    }
+    finally {
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+}
+
+function getShareableUrl(snippet) {
+    const payload = btoa(encodeURIComponent(JSON.stringify({
+        title: snippet.title,
+        language: snippet.language,
+        code: snippet.code
+    })));
+    return `${window.location.origin}${window.location.pathname}?share=${payload}`;
 }
 
 saveBtn.addEventListener("click", () => {
@@ -362,4 +417,5 @@ const savedTheme = localStorage.getItem(THEME_KEY) || "light";
 applyTheme(savedTheme);
 
 loadSnippets();
+checkUrlShare();
 renderAll();
