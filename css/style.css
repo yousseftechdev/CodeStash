@@ -112,7 +112,6 @@ main {
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
-    cursor: pointer;
     transition: all 0.2s;
 }
 
@@ -137,6 +136,7 @@ main {
 .snippet-list .card {
     display: flex;
     flex-direction: column;
+    cursor: pointer;
 }
 
 .snippet-list .card:hover {
@@ -267,7 +267,7 @@ pre code.hljs {
     background-color: var(--bg);
 }
 
-.palette-results .shortcut-hint {
+.shortcut-hint {
     font-size: 12px;
     color: var(--muted);
 }

@@ -436,7 +436,7 @@ function renderPaletteSearchResults(query) {
 
     snippets.filter(s => s.title.toLowerCase().includes(q)).slice(0, 5).forEach(s => {
         const li = document.createElement("li");
-        li.innerHTML = `<span>${s.title}</span> <span class="shortcut-hint">Snippet (${s.language} || 'text')</span>`;
+        li.innerHTML = `<span>${s.title}</span> <span class="shortcut-hint">Snippet (${s.language || 'text'})</span>`;
         li.addEventListener("click", () => {
             openReaderModal(s);
             commandPalette.hidden = true;
@@ -619,4 +619,5 @@ applyTheme(savedTheme);
 
 loadSnippets();
 checkUrlShare();
+resetForm();
 renderAll();
