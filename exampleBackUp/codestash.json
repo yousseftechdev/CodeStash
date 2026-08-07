@@ -1,0 +1,16 @@
+[
+  {
+    "id": "c5b788bf-012b-4ff0-b515-826f41a7accf",
+    "title": "Script 2",
+    "language": "javascript",
+    "code": "const editBtn = document.createElement(\"button\");\neditBtn.textContent = \"Edit\";\neditBtn.addEventListener(\"click\", () => startEdit(snippet));",
+    "createdAt": "2026-08-07T14:48:00.255Z"
+  },
+  {
+    "id": "42f7ac88-4b91-4b69-ad9f-02071fc6c75c",
+    "title": "Stuff",
+    "language": "c",
+    "code": "int main ()\n{\n    return 0;\n}",
+    "createdAt": "2026-08-07T14:47:31.647Z"
+  }
+]

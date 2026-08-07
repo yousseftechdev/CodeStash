@@ -10,10 +10,11 @@ const themeToggle = document.getElementById("themeToggle");
 const exportBtn = document.getElementById("exportBtn");
 const importBtn = document.getElementById("importBtn");
 const importFile = document.getElementById("importFile");
-const snippitList = document.getElementById("snippetList");
+const deleteAllBtn = document.getElementById("deleteAllBtn");
+const snippetList = document.getElementById("snippetList");
 
 const snippetTitle = document.getElementById("snippetTitle");
-const snippetLanguage = document.getElementById("snippetLnaguage");
+const snippetLanguage = document.getElementById("snippetLanguage");
 const snippetCode = document.getElementById("snippetCode");
 const saveBtn = document.getElementById("saveBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
@@ -25,3 +26,340 @@ const HLJS_THEMES = {
     light: "../css/summerfruit-light.css",
     dark: "../css/a11y-dark.css"
 };
+
+function uid() {
+    return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    hljsTheme.href = HLJS_THEMES[theme];
+    themeToggle.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    localStorage.setItem(THEME_KEY, theme);
+}
+
+function loadSnippets() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+
+    if (raw === null) {
+        snippets = [
+            {
+                id: uid(),
+                title: "JavaScript debounce",
+                code: `function debounce(fn, delay = 300) {
+let timer;
+return(...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+    };
+}`,
+                createdAt: new Date().toISOString()
+            }
+        ];
+        saveSnippets();
+        return;
+    }
+
+    try {
+        snippets = JSON.parse(raw)
+    }
+    catch {
+        snippets = [];
+    }
+}
+
+function saveSnippets() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snippets));
+}
+
+function getFilteredSnippets() {
+    const q = search.value.trim().toLowerCase();
+    const selectedLanguage = languageFilter.value;
+
+    return snippets.filter((snippet) => {
+        const matchesSearch = !q || snippet.title.toLowerCase().includes(q) || snippet.language.toLowerCase().includes(q) || snippet.code.toLowerCase().includes(q);
+        const matchesLanguage = !selectedLanguage || snippet.language === selectedLanguage;
+        return matchesSearch && matchesLanguage;
+    }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+function renderLanguageFilter() {
+    const current = languageFilter.value;
+    const languages = [...new Set(snippets.map((s) => s.language).filter(Boolean))].sort();
+
+    languageFilter.innerHTML = "";
+
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "All languages";
+    languageFilter.appendChild(allOption);
+
+    languages.forEach((language) => {
+        const option = document.createElement("option");
+        option.value = language;
+        option.textContent = language;
+        if (language === current) option.selected = true;
+        languageFilter.appendChild(option);
+    });
+}
+
+function renderSnippets() {
+    snippetList.innerHTML = "";
+
+    const filtered = getFilteredSnippets();
+
+    if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No snippets found.";
+        snippetList.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach((snippet) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "snippet-top";
+
+        const title = document.createElement("h3");
+        title.className = "snippet-title";
+        title.textContent = snippet.title;
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = snippet.language || "text";
+
+        top.appendChild(title);
+        top.appendChild(badge);
+
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.textContent = snippet.code;
+
+        const rawLang = String(snippet.language || "").toLowerCase().trim();
+        const langClass = rawLang.replace(/\s+/g, '-'); 
+        if (langClass) {
+          code.classList.add(`language-${langClass}`);
+        }
+        pre.appendChild(code);
+
+        const actions = document.createElement("div");
+        actions.className = "snippet-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(snippet.code);
+                copyBtn.textContent = "Copied!";
+                setTimeout(() => {
+                    copyBtn.textContent = "Copy";
+                }, 1000);
+            }
+            catch {
+                alert("Could not copy code.");
+            }
+        });
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => startEdit(snippet));
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "danger";
+        deleteBtn.addEventListener("click", () => {
+            if (!confirm(`Delete "${snippet.title}"?`)) return;
+
+            snippets = snippets.filter((s) => s.id !== snippet.id);
+
+            if (editingId === snippet.id) {
+                resetForm();
+            }
+
+            saveSnippets();
+            renderAll();
+        });
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+
+        card.appendChild(top);
+        card.appendChild(pre);
+        card.appendChild(actions);
+
+        snippetList.appendChild(card);
+
+        hljs.highlightAll();
+    });
+}
+
+function renderAll() {
+    renderLanguageFilter();
+    renderSnippets();
+}
+
+function resetForm() {
+    editingId = null;
+    snippetTitle.value = "";
+    snippetLanguage.value = "";
+    snippetCode.value = "";
+    formTitle.textContent = "Add Snippet";
+    saveBtn.textContent = "Save snippet";
+    cancelEditBtn.hidden = true;
+}
+
+function startEdit(snippet) {
+    editingId = snippet.id;
+    snippetTitle.value = snippet.title;
+    snippetLanguage.value = snippet.language;
+    snippetCode.value = snippet.code;
+    formTitle.textContent = "Edit Snippet";
+    saveBtn.textContent = "Update snippet";
+    cancelEditBtn.hidden = false;
+    snippetTitle.focus();
+}
+
+saveBtn.addEventListener("click", () => {
+    const title = snippetTitle.value.trim();
+    const language = snippetLanguage.value.trim().toLowerCase();
+    const code = snippetCode.value;
+
+    if (!title || !code) {
+        alert("Please add at least a title and code.");
+        return;
+    }
+
+    if (editingId) {
+        snippets = snippets.map((snippet) => {
+            if (snippet.id !== editingId) return snippet;
+
+            return {
+                ...snippet,
+                title,
+                language,
+                code,
+                updatedAt: new Date().toISOString()
+            };
+        });
+    }
+    else {
+        snippets.unshift({
+            id: uid(),
+            title,
+            language,
+            code,
+            createdAt: new Date().toISOString()
+        });
+    }
+
+    saveSnippets();
+    resetForm();
+    renderAll();
+});
+
+cancelEditBtn.addEventListener("click", resetForm);
+
+search.addEventListener("input", renderSnippets);
+languageFilter.addEventListener("change", renderSnippets);
+
+themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.dataset.theme;
+    applyTheme(current === "dark" ? "light" : "dark");
+});
+
+exportBtn.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(snippets, null, 2)], {
+        type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "codestash.json";
+    a.click();
+    URL.revokeObjectURL(url);
+});
+
+importBtn.addEventListener("click", () => {
+    importFile.click();
+});
+
+importFile.addEventListener("change", async () => {
+    const file = importFile.files[0];
+    if (!file) return;
+
+    try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+
+        if (!Array.isArray(data)) {
+            throw new Error("JSON must be an array of snippets");
+        }
+
+        const imported = data.map((item) => ({
+            id: item.id || uid(),
+            title: String(item.title || "Untitled"),
+            language: String(item.language || "").toLowerCase(),
+            code: String(item.code || ""),
+            createdAt: item.createdAt || new Date().toISOString(),
+        }));
+
+        const replaceExisting = confirm("Click ok to replace existing snippets\nClick cancel to merge.");
+
+        if (replaceExisting) {
+            snippets = imported;
+        }
+        else {
+            const existingIds = new Set(snippets.map((s) => s.id));
+
+            imported.forEach((item) => {
+                if (existingIds.has(item.id)) {
+                    item.id = uid();
+                }
+                snippets.push(item);
+            });
+        }
+
+        saveSnippets();
+        resetForm();
+        renderAll();
+    }
+    catch (err) {
+        alert(`Import failed: ${err.message}`);
+    }
+
+    importFile.value = "";
+});
+
+deleteAllBtn.addEventListener("click", () => {
+    if (snippets.length === 0) {
+        alert("There are no snippets to delete.");
+        return;
+    }
+
+    const confirmed = confirm("Are you sure you want to delete all snippets?\nThis action cannot be undone.");
+    if (!confirmed) return;
+
+    snippets = [];
+    resetForm();
+
+    saveSnippets();
+    renderAll();
+});
+
+snippetCode.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+        e.preventDefault();
+        snippetCode.setRangeText("    ", snippetCode.selectionStart, snippetCode.selectionEnd, "end");
+    }
+});
+
+const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+applyTheme(savedTheme);
+
+loadSnippets();
+renderAll();
