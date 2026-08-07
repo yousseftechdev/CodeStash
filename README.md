@@ -76,3 +76,15 @@ Exported files are standard JSON arrays containing snippet objects. You can easi
   }
 ]
 ```
+
+---
+
+## AI Usage Declaration
+
+### AI Tools used
+- Gemini
+- Qwen AI
+
+### Where AI was used
+- Debugging & Edge-Case Fixing: Troubleshooting DOM event propagation, keydown focus race conditions.
+- Boilerplate & Syntax Checks: Repetitive syntax patterns
