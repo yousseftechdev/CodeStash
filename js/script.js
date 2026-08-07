@@ -139,9 +139,9 @@ function renderSnippets() {
         code.textContent = snippet.code;
 
         const rawLang = String(snippet.language || "").toLowerCase().trim();
-        const langClass = rawLang.replace(/\s+/g, '-'); 
+        const langClass = rawLang.replace(/\s+/g, '-');
         if (langClass) {
-          code.classList.add(`language-${langClass}`);
+            code.classList.add(`language-${langClass}`);
         }
         pre.appendChild(code);
 
@@ -175,6 +175,10 @@ function renderSnippets() {
             }
         });
 
+        const imgBtn = document.createElement("button");
+        imgBtn.textContent = "Image";
+        imgBtn.addEventListener("click", () => exportSnippetAsImage(snippet));
+
         const editBtn = document.createElement("button");
         editBtn.textContent = "Edit";
         editBtn.addEventListener("click", () => startEdit(snippet));
@@ -196,6 +200,7 @@ function renderSnippets() {
         });
 
         actions.appendChild(copyBtn);
+        actions.appendChild(imgBtn);
         actions.appendChild(shareBtn);
         actions.appendChild(editBtn);
         actions.appendChild(deleteBtn);
@@ -239,7 +244,7 @@ function startEdit(snippet) {
 function checkUrlShare() {
     const params = new URLSearchParams(window.location.search);
     const encodedData = params.get("share");
-    if(!encodedData) return;
+    if (!encodedData) return;
 
     try {
         const raw = decodeURIComponent(atob(encodedData));
@@ -247,7 +252,7 @@ function checkUrlShare() {
 
         if (data && data.title && data.code) {
             const importConfirmed = confirm(`Recieved shared snippet: "${data.title}" (${data.language || 'text'}).\n\nDo you want to save it to stash?`);
-            
+
             if (importConfirmed) {
                 snippets.unshift({
                     id: uid(),
@@ -276,6 +281,58 @@ function getShareableUrl(snippet) {
         code: snippet.code
     })));
     return `${window.location.origin}${window.location.pathname}?share=${payload}`;
+}
+
+async function exportSnippetAsImage(snippet) {
+    const container = document.createElement("div");
+    container.id = "export-canvas-container";
+
+    const safeCode = snippet.code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    container.innerHTML =
+    `
+    <div class="export-card-wrapper">
+        <div class="export-card-window">
+            <div class="export-card-header">
+                <div class="mac-dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-yellow"></span>
+                    <span class="dot-green"></span>
+                </div><br>
+                <div class="export-card-title">${snippet.title}</div><br>
+                <span class="badge">Language: ${snippet.language || "text"}</span>
+            </div><br>
+            <div class="export-card-body">
+                <pre><code class="language-${snippet.language}">${safeCode}</code></pre>
+            </div>
+        </div>
+    </div>
+    `;
+
+    document.body.appendChild(container);
+    hljs.highlightAll();
+
+    try {
+        const exportElement = container.querySelector(".export-card-wrapper");
+
+        const canvas = await html2canvas(exportElement, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: null
+        });
+
+        const link = document.createElement("a");
+        link.download = `${snippet.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    }
+    catch (err) {
+        alert("Failed to generate image.");
+        console.error(err);
+    }
+    finally {
+        document.body.removeChild(container);
+    }
 }
 
 saveBtn.addEventListener("click", () => {

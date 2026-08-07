@@ -192,7 +192,7 @@ pre code.hljs {
 }
 
 .export-card-wrapper {
-    padding: 36px;
+    padding: 10px;
     background: linear-gradient(135deg, #7e25eb 0%, #3b82f6 100%);
     border-radius: 16px;
     width: 600px;
@@ -200,6 +200,7 @@ pre code.hljs {
 }
 
 .export-card-window {
+    padding: 10px;
     background: var(--card);
     border-radius: 12px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);

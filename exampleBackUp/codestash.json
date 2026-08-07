@@ -1,16 +1,48 @@
 [
   {
-    "id": "c5b788bf-012b-4ff0-b515-826f41a7accf",
-    "title": "Script 2",
-    "language": "javascript",
-    "code": "const editBtn = document.createElement(\"button\");\neditBtn.textContent = \"Edit\";\neditBtn.addEventListener(\"click\", () => startEdit(snippet));",
-    "createdAt": "2026-08-07T14:48:00.255Z"
+    "id": "7d8d4622-3581-4f2d-91b5-db8787606caa",
+    "title": "Hello world in brainfuck for some reason",
+    "language": "brainfuck",
+    "code": "++++++++++[>+++++++>++++++++++>+++>+<<<<-]>++.>+.+++++++..+++.>++.<<+++++++++++++++.>.+++.------.--------.>+.>.",
+    "createdAt": "2026-08-07T16:10:24.055Z",
+    "updatedAt": "2026-08-07T16:11:23.865Z"
   },
   {
-    "id": "42f7ac88-4b91-4b69-ad9f-02071fc6c75c",
-    "title": "Stuff",
+    "id": "dc865fd9-8a10-434e-892d-138ad2faff42",
+    "title": "Even suppports log highlighting",
+    "language": "accesslog",
+    "code": "127.0.0.1 - - [07/Aug/2026:19:15:01 +0200] \"GET /index.html HTTP/1.1\" 200 4325\n192.168.1.50 - admin [07/Aug/2026:19:16:22 +0200] \"POST /api/v1/login HTTP/1.1\" 401 234 \"https://example.com\" \"Mozilla/5.0\"\n10.0.0.15 - - [07/Aug/2026:19:18:45 +0200] \"GET /images/logo.png HTTP/1.1\" 304 0 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"\n172.16.0.44 - - [07/Aug/2026:19:20:11 +0200] \"GET /bad-page HTTP/1.1\" 404 1206\n",
+    "createdAt": "2026-08-07T16:06:57.203Z",
+    "updatedAt": "2026-08-07T16:16:41.322Z"
+  },
+  {
+    "id": "b25d2fd8-1f3b-4108-bc27-14d8d2742dfc",
+    "title": "Who uses this language again?",
+    "language": "ruby",
+    "code": "puts \"Hello World\"",
+    "createdAt": "2026-08-07T16:03:23.212Z"
+  },
+  {
+    "id": "a799b57b-13e0-4381-b4aa-f36deec06ad0",
+    "title": "Coffee language",
+    "language": "java",
+    "code": "public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, World!\");\n    }\n}\n",
+    "createdAt": "2026-08-07T16:02:45.513Z",
+    "updatedAt": "2026-08-07T16:04:16.915Z"
+  },
+  {
+    "id": "5f7268eb-36d0-4fed-9cde-cc539622be3c",
+    "title": "Scripty script",
+    "language": "python",
+    "code": "print(\"HIIII\")",
+    "createdAt": "2026-08-07T16:01:50.002Z"
+  },
+  {
+    "id": "e7074cfa-ac2c-4623-9d1e-86028d995fa4",
+    "title": "Cody code",
     "language": "c",
-    "code": "int main ()\n{\n    return 0;\n}",
-    "createdAt": "2026-08-07T14:47:31.647Z"
+    "code": "#include <stdio.h>\n\nint main ()\n{\n    printf(\"Hello World\");\n    return 0;\n}",
+    "createdAt": "2026-08-07T15:40:53.972Z",
+    "updatedAt": "2026-08-07T16:01:59.405Z"
   }
 ]
