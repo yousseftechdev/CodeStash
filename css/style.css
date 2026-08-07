@@ -68,11 +68,13 @@ button {
     transition: all 0.2s;
 }
 
-input:hover, textarea:hover {
+input:hover,
+textarea:hover {
     border: 1px solid var(--accent);
 }
 
-input:focus, textarea:focus {
+input:focus,
+textarea:focus {
     outline: none;
     border: 2px solid var(--accent);
 }
@@ -185,6 +187,119 @@ pre code.hljs {
     transition: all 0.2s;
 }
 
+.card.is-pinned {
+    border: 2px soled var(--accent);
+}
+
+.pin-bridge {
+    background-color: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: all 0.2s;
+}
+
+.modal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 600px;
+    overflow: hidden;
+}
+
+.palette-card {
+    padding: 12px;
+}
+
+#paletteSearch {
+    width: 100%;
+    font-size: 16px;
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+.palette-results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.palette-results li {
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.palette-results li:hover,
+.palette-results li:focus {
+    background-color: var(--codebg);
+}
+
+.palette-results .shortcut-hint {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.reader-card {
+    max-width: 1000px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0 8px;
+}
+
+.reader-body {
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.reader-body pre {
+    max-height: none;
+}
+
 #export-canvas-container {
     position: absolute;
     left: -9999px;
@@ -229,9 +344,17 @@ export-card-header {
     display: inline-block;
 }
 
-.dot-red { background-color: #ff5f56; }
-.dot-yellow { background-color: #ffbd2e; }
-.dot-green { background-color: #27c93f; }
+.dot-red {
+    background-color: #ff5f56;
+}
+
+.dot-yellow {
+    background-color: #ffbd2e;
+}
+
+.dot-green {
+    background-color: #27c93f;
+}
 
 .export-card-title {
     font-size: 14px;
@@ -269,4 +392,8 @@ export-card-header {
 #saveBtn {
     color: #fcfcfc;
     background-color: var(--accent);
+}
+
+[hidden] {
+  display: none !important;
 }

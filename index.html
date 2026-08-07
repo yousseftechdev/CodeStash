@@ -36,17 +36,19 @@
                 <input type="text" id="snippetTitle" placeholder="Snippet title" />
                 <input id="snippetLanguage" type="text" placeholder="Language (JavaScript, Python, C...)" />
                 <textarea id="snippetCode" placeholder="Paste or write your code here..."></textarea>
-                
+
                 <div class="form-actions">
                     <button id="saveBtn">Save snippet</button>
                     <button id="cancelEditBtn">Cancel edit</button>
                 </div>
             </div>
         </section>
-
-        <div class="modal-overlay" id="commandPalette" hidden>
+        
+        <section id="snippetList" class="snippet-list"></section>
+        <div id="commandPalette" class="modal-overlay" hidden>
             <div class="modal-card palette-card">
-                <input type="text" id="paletteSearch" placeholder="Type a command or search snippets...">
+                <input type="text" id="paletteSearch" placeholder="Type a command or search snippets..."
+                    autocomplete="off" />
                 <ul id="paletteResults" class="palette-results"></ul>
             </div>
         </div>
@@ -55,7 +57,7 @@
             <div class="modal-card reader-card">
                 <div class="modal-header">
                     <h2 id="readerTitle">Snippet Title</h2>
-                    <button id="closeReaderBtn" class="close-button">$times;</button>
+                    <button id="closeReaderBtn" class="close-btn danger">&times;</button>
                 </div>
                 <div class="reader-body">
                     <pre><code id="readerCode"></code></pre>
@@ -63,7 +65,6 @@
             </div>
         </div>
 
-        <section id="snippetList" class="snippet-list"></section>
         <script src="js/highlight.js"></script>
         <script src="js/html2canvas.js"></script>
         <script src="js/script.js"></script>

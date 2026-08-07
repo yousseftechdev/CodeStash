@@ -12,16 +12,20 @@ const importBtn = document.getElementById("importBtn");
 const importFile = document.getElementById("importFile");
 const deleteAllBtn = document.getElementById("deleteAllBtn");
 const snippetList = document.getElementById("snippetList");
-
+const readerModal = document.getElementById("readerModal");
+const readerTitle = document.getElementById("readerTitle");
+const readerCode = document.getElementById("readerCode");
+const closeReaderBtn = document.getElementById("closeReaderBtn");
+const commandPalette = document.getElementById("commandPalette");
+const paletteSearch = document.getElementById("paletteSearch");
+const paletteResults = document.getElementById("paletteResults");
 const snippetTitle = document.getElementById("snippetTitle");
 const snippetLanguage = document.getElementById("snippetLanguage");
 const snippetCode = document.getElementById("snippetCode");
 const saveBtn = document.getElementById("saveBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
 const formTitle = document.getElementById("formTitle");
-
 const hljsTheme = document.getElementById("hljsTheme");
-
 const HLJS_THEMES = {
     light: "../css/summerfruit-light.css",
     dark: "../css/a11y-dark.css"
@@ -53,7 +57,8 @@ return(...args) => {
     timer = setTimeout(() => fn(...args), delay);
     };
 }`,
-                createdAt: new Date().toISOString()
+                createdAt: new Date().toISOString(),
+                pinned: false
             }
         ];
         saveSnippets();
@@ -77,10 +82,33 @@ function getFilteredSnippets() {
     const selectedLanguage = languageFilter.value;
 
     return snippets.filter((snippet) => {
-        const matchesSearch = !q || snippet.title.toLowerCase().includes(q) || snippet.language.toLowerCase().includes(q) || snippet.code.toLowerCase().includes(q);
+        const matchesSearch = !q || snippet.title.toLowerCase().includes(q) || (snippet.language && snippet.language.toLowerCase().includes(q)) || snippet.code.toLowerCase().includes(q);
         const matchesLanguage = !selectedLanguage || snippet.language === selectedLanguage;
         return matchesSearch && matchesLanguage;
-    }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    }).sort((a, b) => {
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+    });
+}
+
+function togglePin(id) {
+    snippets = snippets.map(s => s.id === id ? { ...s, pinned: !s.pinned } : s);
+    saveSnippets();
+    renderAll();
+}
+function duplicateSnippet(snippet) {
+    const copy = {
+        ...snippet,
+        id: uid(),
+        title: `${snippet.title} (Copy)`,
+        createdAt: new Date().toISOString(),
+        pinned: false
+    }
+
+    snippets.unshift(copy);
+    saveSnippets();
+    renderAll();
 }
 
 function renderLanguageFilter() {
@@ -117,8 +145,14 @@ function renderSnippets() {
     }
 
     filtered.forEach((snippet) => {
+
         const card = document.createElement("div");
         card.className = "card";
+        card.addEventListener("click", () => openReaderModal(snippet));
+
+        if (snippet.pinned) {
+            card.classList.add("is-pinned")
+        }
 
         const top = document.createElement("div");
         top.className = "snippet-top";
@@ -126,6 +160,13 @@ function renderSnippets() {
         const title = document.createElement("h3");
         title.className = "snippet-title";
         title.textContent = snippet.title;
+
+        if (snippet.pinned) {
+            const pinBadge = document.createElement("span");
+            pinBadge.className = "pin-badge";
+            pinBadge.textContent = "&#12680;";
+            top.appendChild(pinBadge);
+        }
 
         const badge = document.createElement("span");
         badge.className = "badge";
@@ -259,7 +300,8 @@ function checkUrlShare() {
                     title: String(data.title),
                     language: String(data.language || "").toLowerCase(),
                     code: String(data.code),
-                    createdAt: new Date().toISOString()
+                    createdAt: new Date().toISOString(),
+                    pinned: false
                 });
                 saveSnippets();
                 renderAll();
@@ -290,7 +332,7 @@ async function exportSnippetAsImage(snippet) {
     const safeCode = snippet.code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
     container.innerHTML =
-    `
+        `
     <div class="export-card-wrapper">
         <div class="export-card-window">
             <div class="export-card-header">
@@ -310,7 +352,7 @@ async function exportSnippetAsImage(snippet) {
     `;
 
     document.body.appendChild(container);
-    hljs.highlightAll();
+    if (window.hljs) hljs.highlightElement(container);
 
     try {
         const exportElement = container.querySelector(".export-card-wrapper");
@@ -335,6 +377,58 @@ async function exportSnippetAsImage(snippet) {
     }
 }
 
+function openReaderModal(snippet) {
+    readerTitle.textContent = `${snippet.title} (${snippet.language || 'text'})`;
+    readerCode.textContent = snippet.code;
+    readerCode.className = `language-${snippet.language || 'text'}`;
+    readerCode.removeAttribute("data-highlighted");
+    readerModal.hidden = false;
+    hljs.highlightAll();
+}
+
+function toggleCommandPalette() {
+    const isHidden = commandPalette.hidden;
+    commandPalette.hidden = !isHidden;
+    if (!commandPalette.hidden) {
+        paletteSearch.value = "";
+        renderPaletteSearchResults("");
+        paletteSearch.focus();
+    }
+}
+
+function renderPaletteSearchResults(query) {
+    paletteResults.innerHTML = "";
+    const q = query.toLowerCase().trim();
+
+    const commands = [
+        { label: "Create New Snippit", action: () => { snippetTitle.focus(); } },
+        { label: "Toggle Theme", action: () => { themeToggle.click(); } },
+        { label: "Delete All Snippets", action: () => { deleteAllBtn.click(); } },
+        { label: "Import Snippets", action: () => { importFile.click(); } },
+        { label: "Export Snippets", action: () => { exportBtn.click(); } }
+    ];
+
+    commands.filter(c => c.label.toLowerCase().includes(q)).forEach(c => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${c.label}</span> <span class="shortcut-hint">Action</span>`;
+        li.addEventListener("click", () => {
+            c.action();
+            commandPalette.hidden = true;
+        });
+        paletteResults.appendChild(li);
+    });
+
+    snippets.filter(s => s.title.toLowerCase().includes(q)).slice(0, 5).forEach(s => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${s.title}</span> <span class="shortcut-hint">Snippet (${s.language} || 'text')</span>`;
+        li.addEventListener("click", () => {
+            openReaderModal(s);
+            commandPalette.hidden = true;
+        });
+        paletteResults.appendChild(li);
+    });
+}
+
 saveBtn.addEventListener("click", () => {
     const title = snippetTitle.value.trim();
     const language = snippetLanguage.value.trim().toLowerCase();
@@ -354,7 +448,8 @@ saveBtn.addEventListener("click", () => {
                 title,
                 language,
                 code,
-                updatedAt: new Date().toISOString()
+                updatedAt: new Date().toISOString(),
+                pinned: false
             };
         });
     }
@@ -364,7 +459,8 @@ saveBtn.addEventListener("click", () => {
             title,
             language,
             code,
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            pinned: false
         });
     }
 
@@ -418,6 +514,7 @@ importFile.addEventListener("change", async () => {
             language: String(item.language || "").toLowerCase(),
             code: String(item.code || ""),
             createdAt: item.createdAt || new Date().toISOString(),
+            pinned: false
         }));
 
         const replaceExisting = confirm("Click ok to replace existing snippets\nClick cancel to merge.");
@@ -463,11 +560,42 @@ deleteAllBtn.addEventListener("click", () => {
     renderAll();
 });
 
+closeReaderBtn.addEventListener("click", () => {
+    readerModal.hidden = true;
+});
+
 snippetCode.addEventListener("keydown", (e) => {
     if (e.key === "Tab") {
         e.preventDefault();
         snippetCode.setRangeText("    ", snippetCode.selectionStart, snippetCode.selectionEnd, "end");
     }
+});
+
+paletteSearch.addEventListener("input", (e) => renderPaletteSearchResults(e.target.value));
+
+document.addEventListener("keydown", (e) => {
+    if ((e.metakey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveBtn.click();
+    }
+
+    if ((e.metakey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        toggleCommandPalette();
+    }
+
+    if (e.key === "Escape") {
+        e.preventDefault();
+        commandPalette.hidden = true;
+        readerModal.hidden = true;
+        if (editingId) resetForm();
+    }
+});
+
+[commandPalette, readerModal].forEach(modal => {
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.hidden = true; 
+    });
 });
 
 const savedTheme = localStorage.getItem(THEME_KEY) || "light";
