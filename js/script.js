@@ -164,7 +164,7 @@ function renderSnippets() {
         if (snippet.pinned) {
             const pinBadge = document.createElement("span");
             pinBadge.className = "pin-badge";
-            pinBadge.textContent = "&#12680;";
+            pinBadge.textContent = "📌";
             top.appendChild(pinBadge);
         }
 
@@ -178,6 +178,9 @@ function renderSnippets() {
         const pre = document.createElement("pre");
         const code = document.createElement("code");
         code.textContent = snippet.code;
+        code.addEventListener("click", (e) => {
+            e.stopPropagation();
+        });
 
         const rawLang = String(snippet.language || "").toLowerCase().trim();
         const langClass = rawLang.replace(/\s+/g, '-');
@@ -188,6 +191,9 @@ function renderSnippets() {
 
         const actions = document.createElement("div");
         actions.className = "snippet-actions";
+        actions.addEventListener("click", (e) => {
+            e.stopPropagation();
+        });
 
         const copyBtn = document.createElement("button");
         copyBtn.textContent = "Copy";
@@ -216,6 +222,14 @@ function renderSnippets() {
             }
         });
 
+        const pinBtn = document.createElement("button");
+        pinBtn.textContent = snippet.pinned ? "Unpin" : "Pin";
+        pinBtn.addEventListener("click", () => togglePin(snippet.id));
+
+        const duplicateBtn = document.createElement("button");
+        duplicateBtn.textContent = "Duplicate";
+        duplicateBtn.addEventListener("click", () => duplicateSnippet(snippet))
+
         const imgBtn = document.createElement("button");
         imgBtn.textContent = "Image";
         imgBtn.addEventListener("click", () => exportSnippetAsImage(snippet));
@@ -240,6 +254,8 @@ function renderSnippets() {
             renderAll();
         });
 
+        actions.appendChild(pinBtn);
+        actions.appendChild(duplicateBtn);
         actions.appendChild(copyBtn);
         actions.appendChild(imgBtn);
         actions.appendChild(shareBtn);
@@ -574,12 +590,12 @@ snippetCode.addEventListener("keydown", (e) => {
 paletteSearch.addEventListener("input", (e) => renderPaletteSearchResults(e.target.value));
 
 document.addEventListener("keydown", (e) => {
-    if ((e.metakey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         saveBtn.click();
     }
 
-    if ((e.metakey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         toggleCommandPalette();
     }
@@ -594,7 +610,7 @@ document.addEventListener("keydown", (e) => {
 
 [commandPalette, readerModal].forEach(modal => {
     modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.hidden = true; 
+        if (e.target === modal) modal.hidden = true;
     });
 });
 

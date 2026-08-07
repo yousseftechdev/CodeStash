@@ -112,6 +112,7 @@ main {
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
+    cursor: pointer;
     transition: all 0.2s;
 }
 
@@ -138,6 +139,12 @@ main {
     flex-direction: column;
 }
 
+.snippet-list .card:hover {
+    border: 1px solid var(--accent);
+    transform: translateY(-2px) scale(1.04);
+}
+
+
 .snippet-top {
     display: flex;
     justify-content: space-between;
@@ -157,6 +164,7 @@ main {
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
+    width: max-content;
 }
 
 .snippet-action {
@@ -177,6 +185,7 @@ pre {
     overflow: auto;
     max-height: 250px;
     flex: 1;
+    cursor: text;
     transition: all 0.2s;
 }
 
@@ -188,7 +197,7 @@ pre code.hljs {
 }
 
 .card.is-pinned {
-    border: 2px soled var(--accent);
+    border: 2px solid var(--accent);
 }
 
 .pin-bridge {
