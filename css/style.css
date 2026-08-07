@@ -255,7 +255,7 @@ pre code.hljs {
 
 .palette-results li:hover,
 .palette-results li:focus {
-    background-color: var(--codebg);
+    background-color: var(--bg);
 }
 
 .palette-results .shortcut-hint {
