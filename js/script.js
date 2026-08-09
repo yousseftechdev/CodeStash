@@ -51,6 +51,7 @@ function loadSnippets() {
             {
                 id: uid(),
                 title: "JavaScript debounce",
+                language: "javascript",
                 code: `function debounce(fn, delay = 300) {
 let timer;
 return(...args) => {
@@ -345,34 +346,44 @@ function getShareableUrl(snippet) {
 async function exportSnippetAsImage(snippet) {
     const container = document.createElement("div");
     container.id = "export-canvas-container";
+    
+    container.style.position = "absolute";
+    container.style.left = "-9999px";
+    container.style.top = "-9999px";
 
     const safeCode = snippet.code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-    container.innerHTML =
-        `
-    <div class="export-card-wrapper">
-        <div class="export-card-window">
-            <div class="export-card-header">
-                <div class="mac-dots">
-                    <span class="dot-red"></span>
-                    <span class="dot-yellow"></span>
-                    <span class="dot-green"></span>
-                </div><br>
-                <div class="export-card-title">${snippet.title}</div><br>
-                <span class="badge">Language: ${snippet.language || "text"}</span>
-            </div><br>
-            <div class="export-card-body">
-                <pre><code class="language-${snippet.language}">${safeCode}</code></pre>
+    container.innerHTML = `
+        <div class="export-card-wrapper">
+            <div class="export-card-window">
+                <div class="export-card-header">
+                    <div class="mac-dots">
+                        <span class="dot-red"></span>
+                        <span class="dot-yellow"></span>
+                        <span class="dot-green"></span>
+                    </div>
+                    <br>
+                    <div class="export-card-title">${snippet.title || "Untitled"}</div>
+                    <br>
+                    <span class="badge">Language: ${snippet.language || "text"}</span>
+                </div>
+                <br>
+                <div class="export-card-body">
+                    <pre><code class="language-${snippet.language || "text"}">${safeCode}</code></pre>
+                </div>
             </div>
         </div>
-    </div>
     `;
 
     document.body.appendChild(container);
-    if (window.hljs) hljs.highlightElement(container);
+    hljs.highlightAll();
 
     try {
         const exportElement = container.querySelector(".export-card-wrapper");
+
+        if (!exportElement) {
+            throw new Error("Export wrapper element could not be found.");
+        }
 
         const canvas = await html2canvas(exportElement, {
             scale: 2,
@@ -381,14 +392,15 @@ async function exportSnippetAsImage(snippet) {
         });
 
         const link = document.createElement("a");
-        link.download = `${snippet.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}.png`;
+        const safeTitle = (snippet.title || "snippet").toLowerCase().replace(/[^a-z0-9]/g, "-");
+        link.download = `${safeTitle}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
-    }
+    } 
     catch (err) {
         alert("Failed to generate image.");
         console.error(err);
-    }
+    } 
     finally {
         document.body.removeChild(container);
     }
